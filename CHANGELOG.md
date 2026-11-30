@@ -3,6 +3,32 @@ All notable changes to this project will be documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [vector-0.63.0] - 2026-11-30
+
+### Other
+
+#### Other
+
+- Test in-place chart upgrades from the latest release and the PR base (#627) ([8568dde](https://github.com/vectordotdev/helm-charts/commit/8568ddee1a0584ac5dc22ee6cc02fe9162155bb0))
+
+### Releasing
+
+#### Other
+
+- Bump chart version to 0.63.0 (#625) ([5c78808](https://github.com/vectordotdev/helm-charts/commit/5c78808077fe5a5560744ed1c58232e57f5081f6))
+
+### Vector
+
+#### Bug Fixes
+
+- Reject invalid role values (#628) ([31f92b9](https://github.com/vectordotdev/helm-charts/commit/31f92b9caca69a93414846008ad31c7f9c437885))
+  - **BREAKING**: reject invalid role values (#628)
+- Use dedicated annotations for headless service (#536) ([0a2c8a3](https://github.com/vectordotdev/helm-charts/commit/0a2c8a3c736e51930a44754e5d1c6e948712fc3c))
+
+#### Features
+
+- Bump Vector to 0.63.0 and update Helm docs ([b0c5ebf](https://github.com/vectordotdev/helm-charts/commit/b0c5ebf728484cd8fb79766a1e0d14bf617de3a0))
+
 ## [vector-0.62.1] - 2026-11-16
 
 ### Releasing
