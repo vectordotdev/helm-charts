@@ -112,6 +112,63 @@ customConfig:
           {{ print "{{ source_type }}" }}
 ```
 
+### Rolling Vector when a parent chart changes its ConfigMap
+
+When `existingConfigMaps` is set, `rollWorkload` uses Helm's `lookup` to read the ConfigMaps from the
+cluster. With offline `helm template`, Helm cannot read those ConfigMaps and omits their checksums.
+If your parent chart renders the ConfigMap alongside the Vector subchart, use a shared template to
+render the configuration and set a checksum in Vector's `podAnnotations`.
+
+In the parent chart, define `templates/_vector-config.tpl`. The `global` values are available to both
+the parent and the Vector subchart.
+
+```gotemplate
+{{- define "parent.vectorConfig" -}}
+{{- toYaml .Values.global.vectorConfig -}}
+{{- end -}}
+```
+
+Use the helper to populate the ConfigMap in `templates/vector-configmap.yaml`.
+
+```yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vector-config
+  namespace: {{ .Release.Namespace | quote }}
+data:
+  vector.yaml: |-
+    {{- include "parent.vectorConfig" . | nindent 4 }}
+```
+
+Set the configuration and the subchart values in the parent's `values.yaml`.
+
+```yaml
+global:
+  vectorConfig:
+    data_dir: /vector-data-dir
+    sources:
+      demo:
+        type: demo_logs
+        format: syslog
+    sinks:
+      stdout:
+        type: console
+        inputs: [demo]
+        encoding:
+          codec: json
+vector:
+  existingConfigMaps: [vector-config]
+  dataDir: /vector-data-dir
+  service:
+    enabled: false
+  podAnnotations:
+    example.com/vector-config-checksum: '{{ include "parent.vectorConfig" . | sha256sum }}'
+```
+
+When the rendered configuration changes, the checksum changes in the Pod template. With a rolling
+update strategy, Kubernetes rolls the Vector Pods when the GitOps controller applies the new manifest.
+
 ### API exposure and health probes
 
 When using chart-managed default configuration (without `customConfig` and `existingConfigMaps`),
@@ -227,7 +284,7 @@ helm install <RELEASE_NAME> \
 | replicas | int | `1` | Specify the number of Pods to create. Valid for the "Aggregator" and "Stateless-Aggregator" roles. |
 | resources | object | `{}` | Set Vector resource requests and limits. |
 | role | string | `"Aggregator"` | [Role](https://vector.dev/docs/setup/deployment/roles/) for this Vector instance, valid options are: "Agent", "Aggregator", and "Stateless-Aggregator" (case-insensitive). Invalid values are rejected. |
-| rollWorkload | bool | `true` | Add a checksum of the generated ConfigMap to workload annotations. |
+| rollWorkload | bool | `true` | Add configuration checksums to the Vector Pod template. With `existingConfigMaps`, this uses a live cluster lookup. For offline rendering with that option, supply checksums through `podAnnotations`. |
 | rollWorkloadExtraObjects | bool | `false` | Add a checksum of the generated ExtraObjects to workload annotations. |
 | rollWorkloadSecrets | bool | `false` | Add a checksum of the generated Secret to workload annotations. |
 | secrets.annotations | object | `{}` | Set annotations on Vector Secrets. |

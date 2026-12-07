@@ -27,7 +27,8 @@ statefulSet:
   # statefulSet.apiVersion -- Override the StatefulSet apiVersion. Valid for the "Aggregator" role.
   apiVersion: ""
 
-# rollWorkload -- Add a checksum of the generated ConfigMap to workload annotations.
+# rollWorkload -- Add configuration checksums to the Vector Pod template. With `existingConfigMaps`,
+# this uses a live cluster lookup. For offline rendering with that option, supply checksums through `podAnnotations`.
 rollWorkload: true
 
 # rollWorkloadSecrets -- Add a checksum of the generated Secret to workload annotations.
