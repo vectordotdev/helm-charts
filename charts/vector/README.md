@@ -112,6 +112,23 @@ customConfig:
           {{ print "{{ source_type }}" }}
 ```
 
+### Rolling Vector with a parent-managed ConfigMap
+
+Offline `helm template` cannot look up `existingConfigMaps` for `rollWorkload`. Put the Vector
+configuration in `global.vectorConfig` so the parent can write it to the ConfigMap with `toYaml`
+and the subchart can hash the same content in its Pod template.
+
+```yaml
+vector:
+  existingConfigMaps: [vector-config]
+  dataDir: /vector-data-dir
+  podAnnotations:
+    example.com/vector-config-checksum: '{{ toYaml .Values.global.vectorConfig | sha256sum }}'
+```
+
+Applying the updated Pod template triggers a rollout with a rolling update strategy.
+See the example [parent values](examples/parent-configmap/values.yaml) and [ConfigMap template](examples/parent-configmap/templates/configmap.yaml).
+
 ### API exposure and health probes
 
 When using chart-managed default configuration (without `customConfig` and `existingConfigMaps`),
@@ -227,7 +244,7 @@ helm install <RELEASE_NAME> \
 | replicas | int | `1` | Specify the number of Pods to create. Valid for the "Aggregator" and "Stateless-Aggregator" roles. |
 | resources | object | `{}` | Set Vector resource requests and limits. |
 | role | string | `"Aggregator"` | [Role](https://vector.dev/docs/setup/deployment/roles/) for this Vector instance, valid options are: "Agent", "Aggregator", and "Stateless-Aggregator" (case-insensitive). Invalid values are rejected. |
-| rollWorkload | bool | `true` | Add a checksum of the generated ConfigMap to workload annotations. |
+| rollWorkload | bool | `true` | Add config checksums to the Pod template. Hashing `existingConfigMaps` uses a live lookup. For offline renders, see [parent-managed ConfigMaps](#rolling-vector-with-a-parent-managed-configmap). |
 | rollWorkloadExtraObjects | bool | `false` | Add a checksum of the generated ExtraObjects to workload annotations. |
 | rollWorkloadSecrets | bool | `false` | Add a checksum of the generated Secret to workload annotations. |
 | secrets.annotations | object | `{}` | Set annotations on Vector Secrets. |

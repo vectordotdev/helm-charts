@@ -1,0 +1,21 @@
+global:
+  vectorConfig:
+    data_dir: /vector-data-dir
+    sources:
+      demo:
+        type: demo_logs
+        format: syslog
+    sinks:
+      stdout:
+        type: console
+        inputs: [demo]
+        encoding:
+          codec: json
+
+vector:
+  existingConfigMaps: [vector-config]
+  dataDir: /vector-data-dir
+  service:
+    enabled: false
+  podAnnotations:
+    example.com/vector-config-checksum: '{{ toYaml .Values.global.vectorConfig | sha256sum }}'

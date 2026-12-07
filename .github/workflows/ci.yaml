@@ -23,6 +23,8 @@ jobs:
         run: python3 .github/test-image-references.py
       - name: Test role validation
         run: python3 .github/test-role-validation.py
+      - name: Test GitOps ConfigMap rollouts
+        run: bash .github/test-gitops-configmap-rollout.sh
       - name: Copy example values into ci/
         run: cp charts/vector/examples/*-values.yaml charts/vector/ci/
       - name: Run chart-testing (lint)
