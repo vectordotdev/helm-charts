@@ -3,6 +3,24 @@ All notable changes to this project will be documented in this file.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
+## [vector-0.64.0] - 2026-12-14
+
+### Releasing
+
+#### Other
+
+- Bump chart version to 0.64.0 ([443f669](https://github.com/vectordotdev/helm-charts/commit/443f66948a14cf8699c4e47087564bf1f4dd6f48))
+
+### Vector
+
+#### Documentation
+
+- Document GitOps rollouts for parent-managed ConfigMaps (#631) ([6ddf32f](https://github.com/vectordotdev/helm-charts/commit/6ddf32ffe233a76f3a96d27370e32c209e8288a9))
+
+#### Features
+
+- Bump Vector to 0.64.0 and update Helm docs ([7ac480c](https://github.com/vectordotdev/helm-charts/commit/7ac480ce995ece0d62d8e6538586d0f5700cb183))
+
 ## [vector-0.63.0] - 2026-11-30
 
 ### Other
